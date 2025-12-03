@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>GEMO — Global English & Math Olympiad</title>
+<style>
+  :root{
+    --bg-1:#04110c; --card-bg: rgba(3,6,4,0.5); --neon-green: #0ff28a; --neon-orange: #ff7a29; --muted:#9fb3bd;
+  }
+  html,body{height:100%;margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Arial;background:var(--bg-1);color:#eafff2}
+  /* full-screen decorative sprayed background using SVG filter for 'spray' + blurred radial gradients */
+  body::before{
+    content:'';position:fixed;inset:0;z-index:-2;pointer-events:none;
+    background: radial-gradient(800px circle at 10% 20%, rgba(8,120,60,0.12), transparent 10%),
+                radial-gradient(700px circle at 80% 30%, rgba(255,120,30,0.08), transparent 12%),
+                radial-gradient(500px circle at 50% 70%, rgba(8,120,60,0.06), transparent 8%);
+    filter: blur(24px) contrast(110%);
+  }
+  /* an SVG noise layer to give sprayed/airbrush texture behind content */
+  #sprayLayer{position:fixed;inset:0;z-index:-1;opacity:0.22;pointer-events:none}
+
+  .wrap{max-width:1100px;margin:30px auto;border-radius:12px;position:relative}
+  header{display:flex;align-items:center;justify-content:space-between;padding:18px}
+  h1{margin:0;color:var(--neon-green);letter-spacing:0.6px}
+  .subtitle{color:var(--muted);font-size:13px}
+
+  main{background:linear-gradient(180deg,rgba(0,0,0,0.42),rgba(0,0,0,0.6));border-radius:12px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,0.6)}
+  .topbar{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-bottom:1px solid rgba(255,255,255,0.03)}
+  .controls{display:flex;gap:10px;align-items:center}
+  .btn{background:linear-gradient(180deg,var(--neon-orange),#ff5410);border:none;color:#0b0b0b;padding:10px 14px;border-radius:8px;font-weight:700;cursor:pointer}
+  .ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted);padding:8px 12px;border-radius:8px}
+
+  .content{display:flex;gap:18px;padding:18px}
+  .left{flex:1;min-width:320px}
+  .right{width:380px}
+
+  /* Cards with sprayed halo behind them */
+  .card{background:var(--card-bg);padding:16px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);box-shadow:0 8px 30px rgba(0,0,0,0.6);position:relative;overflow:visible}
+  /* sprayed halo pseudo-element under each card */
+  .card::after{content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:140%;height:120%;z-index:-1;border-radius:18px;background:radial-gradient(closest-side, rgba(0,255,140,0.06), transparent 35%);filter:blur(28px);opacity:0.9;pointer-events:none}
+  .card.orange::after{background:radial-gradient(closest-side, rgba(255,122,41,0.07), transparent 35%)}
+
+  h2{margin:0 0 8px 0;color:var(--neon-orange)}
+  label{display:block;margin-top:10px;color:var(--muted);font-size:13px}
+  input,select,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:rgba(255,255,255,0.02);color:inherit}
+
+  .widget-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+  .widget{cursor:pointer;padding:12px;border-radius:10px;background:linear-gradient(180deg,rgba(0,0,0,0.25),rgba(0,0,0,0.45));border:1px solid rgba(255,255,255,0.03)}
+  .widget h3{margin:0;color:var(--neon-orange)}
+
+  .scoreboard table{width:100%;border-collapse:collapse}
+  .scoreboard th,.scoreboard td{padding:10px;border-bottom:1px solid rgba(255,255,255,0.04);text-align:left}
+
+  footer{padding:12px 18px;color:var(--muted);font-size:13px}
+
+  /* responsive */
+  @media (max-width:980px){ .content{flex-direction:column} .right{width:100%} }
+</style>
+</head>
+<body>
+<!-- SVG noise layer (spray texture) -->
+<svg id="sprayLayer" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+  <filter id="noise"><feTurbulence baseFrequency="0.8" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feGaussianBlur stdDeviation="2"/></filter>
+  <rect width="100%" height="100%" fill="#08ff8c" filter="url(#noise)" opacity="0.04"></rect>
+</svg>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>GEMO</h1>
+      <div class="subtitle">Global English & Math Olympiad</div>
+    </div>
+    <div class="controls">
+      <button class="ghost" id="helpBtn">Help</button>
+      <button class="ghost" id="prefsBtn">Preferences</button>
+      <button class="btn" id="loginBtnHeader">Login</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="topbar">
+      <div class="small">Welcome to GEMO — practice, compete, and shine globally.</div>
+      <div class="small">Shortcuts: Ctrl+1 Home • Ctrl+2 Register • Ctrl+3 Login • Ctrl+4 Quiz • Ctrl+5 Scoreboard • Ctrl+6 Rank</div>
+    </div>
+
+    <div class="content">
+      <div class="left">
+        <div class="card orange" id="homeCard">
+          <h2>Play • Learn • Rank</h2>
+          <p>GEMO is an accessible, secure platform for English & Math contests. Use the widgets below to navigate — everything is saved in your browser. For multi-user live events use cloud mode (Firebase) which I can set up next.</p>
+          <div style="margin-top:14px" class="widget-grid">
+            <div class="widget" onclick="openSection('register')"><h3>Register</h3><p>Create your account</p></div>
+            <div class="widget" onclick="openSection('login')"><h3>Login</h3><p>Sign in</p></div>
+            <div class="widget" onclick="openSection('quiz')"><h3>Start Quiz</h3><p>Round 1</p></div>
+            <div class="widget" onclick="openSection('scoreboard')"><h3>Scoreboard</h3><p>Live rankings</p></div>
+            <div class="widget" onclick="openSection('rank')"><h3>My Rank</h3><p>Your standing</p></div>
+            <div class="widget" onclick="openSection('admin')"><h3>Admin</h3><p>Questions & export</p></div>
+          </div>
+        </div>
+
+        <div class="card" id="quizCard" style="margin-top:14px">
+          <h2>Round 1 — Live Quiz (Timed)</h2>
+          <div id="quizArea">No questions yet. Admins: add questions in Admin panel.</div>
+          <div style="display:flex;gap:8px;margin-top:10px"><button class="btn" onclick="startQuiz()">Start Quiz</button><button class="ghost" onclick="showSection('rank')">View Rank</button></div>
+        </div>
+
+      </div>
+
+      <div class="right">
+        <div class="card" style="margin-bottom:12px">
+          <h3>Your Profile</h3>
+          <div id="profileArea">Not logged in</div>
+        </div>
+
+        <div class="card scoreboard">
+          <h3>Top 5</h3>
+          <div style="max-height:260px;overflow:auto"><table id="topTable"><thead><tr><th>#</th><th>Name</th><th>Score</th></tr></thead><tbody></tbody></table></div>
+          <div style="margin-top:8px;text-align:right"><button class="ghost" onclick="openSection('scoreboard')">Full Board</button></div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div>GEMO — Global English & Math Olympiad</div>
+    <div>Built by Bolor • Local demo mode</div>
+  </footer>
+</div>
+
+<!-- Hidden sections (rendered by JS) -->
+<div id="sections" style="display:none">
+  <section id="register" class="card">
+    <h3>Register</h3>
+    <label>Name</label><input id="reg_name" />
+    <label>Age</label><input id="reg_age" type="number" />
+    <label>Country</label><input id="reg_country" />
+    <label>Email</label><input id="reg_email" type="email" />
+    <label>Password</label><input id="reg_password" type="password" />
+    <div style="margin-top:10px"><button class="btn" onclick="registerUser()">Create Account</button></div>
+  </section>
+
+  <section id="login" class="card">
+    <h3>Login</h3>
+    <label>Email</label><input id="login_email" type="email" />
+    <label>Password</label><input id="login_password" type="password" />
+    <div style="margin-top:10px"><button class="btn" onclick="loginUser()">Login</button></div>
+  </section>
+
+  <section id="scoreboardFull" class="card">
+    <h3>Scoreboard</h3>
+    <div><input id="searchBox" placeholder="Search name or country" oninput="renderScores()" style="margin-bottom:8px" /></div>
+    <table id="scoreTableFull"><thead><tr><th>#</th><th>Name</th><th>Country</th><th>Score</th></tr></thead><tbody></tbody></table>
+  </section>
+
+  <section id="rankFull" class="card">
+    <h3>My Rank</h3>
+    <div id="myRankFull">Log in to see rank.</div>
+  </section>
+
+  <section id="adminPanel" class="card">
+    <h3>Admin</h3>
+    <label>Question</label><input id="q_text" />
+    <label>Answer</label><input id="q_answer" />
+    <div style="margin-top:8px"><button class="btn" onclick="addQuestion()">Add Question</button></div>
+    <h4 style="margin-top:12px">Questions</h4>
+    <ul id="questionList"></ul>
+    <div style="margin-top:8px"><button class="ghost" onclick="exportCSV()">Export Results (CSV)</button></div>
+  </section>
+</div>
+
+<script>
+// Local storage objects
+let users = JSON.parse(localStorage.getItem('gemo_users')||'[]');
+let questions = JSON.parse(localStorage.getItem('gemo_questions')||'[]');
+let results = JSON.parse(localStorage.getItem('gemo_results')||'[]');
+let currentUser = JSON.parse(localStorage.getItem('gemo_current')||'null');
+
+// Utility
+const byId = id => document.getElementById(id);
+function saveAll(){ localStorage.setItem('gemo_users', JSON.stringify(users)); localStorage.setItem('gemo_questions', JSON.stringify(questions)); localStorage.setItem('gemo_results', JSON.stringify(results)); localStorage.setItem('gemo_current', JSON.stringify(currentUser)); }
+
+// Small helper: show modal-like section in place of homepage card
+function openSection(key){ // render appropriate section into main card area
+  const mapping={register:'register', login:'login', quiz:'quizCard', scoreboard:'scoreboardFull', rank:'rankFull', admin:'adminPanel'};
+  // find destination area (replace home card content temporarily)
+  const dest = byId(mapping[key]);
+  if(!dest){ alert('Not implemented: '+key); return; }
+  // show as modal: simple implementation — move into overlay
+  showModal(dest.innerHTML, key);
+}
+
+// Modal logic
+let modalEl = null;
+function showModal(html, key){ // create modal
+  if(modalEl) closeModal();
+  modalEl = document.createElement('div'); modalEl.style.position='fixed'; modalEl.style.inset='0'; modalEl.style.display='flex'; modalEl.style.alignItems='center'; modalEl.style.justifyContent='center'; modalEl.style.background='rgba(0,0,0,0.6)'; modalEl.style.zIndex='9999';
+  const box = document.createElement('div'); box.style.maxWidth='760px'; box.style.width='90%'; box.style.padding='18px'; box.style.borderRadius='12px'; box.style.background='linear-gradient(180deg,rgba(0,0,0,0.6),rgba(0,0,0,0.8))'; box.innerHTML = html + `<div style="margin-top:12px;text-align:right"><button class='ghost' onclick='closeModal()'>Close</button></div>`;
+  modalEl.appendChild(box); document.body.appendChild(modalEl);
+  // reattach event bindings for newly added inputs/buttons inside modal
+  attachModalHandlers(key);
+}
+function closeModal(){ if(modalEl){ document.body.removeChild(modalEl); modalEl=null; } }
+function attachModalHandlers(key){ if(key==='register'){ /* nothing */ } if(key==='login'){ } if(key==='scoreboardFull'){ renderScores(); } if(key==='rankFull'){ renderRankFull(); } if(key==='adminPanel'){ loadQuestions(); } }
+
+// Register/Login
+function registerUser(){ const u={name: (byId('reg_name')||{}).value || 'Player', age: byId('reg_age').value, country: byId('reg_country').value||'Unknown', email: byId('reg_email').value, password: byId('reg_password').value}; if(!u.email||!u.password||!u.name){ alert('Please fill name/email/password'); return; } if(users.find(x=>x.email===u.email)){ alert('Email already registered'); return; } users.push(u); saveAll(); alert('Registered. Log in now.'); closeModal(); showProfile(); }
+function loginUser(){ const e = (byId('login_email')||{}).value, p=(byId('login_password')||{}).value; const u=users.find(x=>x.email===e && x.password===p); if(!u){ alert('Invalid credentials'); return; } currentUser = u; saveAll(); alert('Welcome '+u.name); closeModal(); showProfile(); }
+function logout(){ currentUser=null; saveAll(); showProfile(); alert('Logged out'); }
+
+function showProfile(){ const area = byId('profileArea'); if(!currentUser){ area.innerHTML='Not logged in. Use Login widget.'; byId('loginBtnHeader').style.display='inline-block'; } else { area.innerHTML=`<div style="font-weight:700;color:var(--neon-orange)">${currentUser.name}</div><div class='small'>${currentUser.country} • Age ${currentUser.age || 'N/A'}</div><div style='margin-top:8px'><button class='ghost' onclick='logout()'>Logout</button></div>`; byId('loginBtnHeader').style.display='none'; } }
+
+// Questions
+function addQuestion(){ const q=(byId('q_text')||{}).value, a=(byId('q_answer')||{}).value; if(!q||!a){ alert('Fill both'); return; } questions.push({q,a}); saveAll(); loadQuestions(); alert('Added'); }
+function loadQuestions(){ const list = byId('questionList'); if(!list) return; list.innerHTML=''; questions.forEach((qq,i)=>{ const li = document.createElement('li'); li.style.marginBottom='6px'; li.innerHTML = `<b>${i+1}.</b> ${qq.q} — <i>${qq.a}</i> <button class='ghost' onclick='removeQuestion(${i})'>Delete</button>`; list.appendChild(li); }); }
+function removeQuestion(i){ if(!confirm('Delete question?')) return; questions.splice(i,1); saveAll(); loadQuestions(); }
+
+// Quiz flow: simple timed quiz
+let quizTimer = null; function startQuiz(){ if(questions.length===0){ alert('No questions — admins add them in Admin'); return; } if(!currentUser){ alert('Please login first'); openSection('login'); return; } // present first N questions
+  const N = Math.min(10, questions.length); const chosen = questions.slice(0,N).map((q,i)=>({i, q:q.q, a:q.a})); let html = '<div><b>Time: <span id="quizTimer">00:00</span></b></div>'; chosen.forEach((c,idx)=>{ html += `<div style="margin-top:8px"><div><b>Q${idx+1}.</b> ${c.q}</div><input id='ans_${idx}' style='margin-top:6px'/></div>`; }); html += `<div style='margin-top:10px'><button class='btn' onclick='submitQuiz()'>Submit Quiz</button></div>`; showModal(html, 'quiz'); // start timer
+  let timeLeft = 120; const timerEl = document.getElementById('quizTimer'); quizTimer = setInterval(()=>{ timeLeft--; if(timerEl) timerEl.textContent = Math.floor(timeLeft/60).toString().padStart(2,'0')+':'+(timeLeft%60).toString().padStart(2,'0'); if(timeLeft<=0){ clearInterval(quizTimer); alert('Time up!'); submitQuiz(); } },1000); }
+
+function submitQuiz(){ if(quizTimer) clearInterval(quizTimer); // grade answers from modal inputs
+  const inputs = Array.from(document.querySelectorAll('[id^=ans_]')); let score = 0; inputs.forEach((inp,idx)=>{ const val = inp.value.trim().toLowerCase(); if(val && questions[idx] && val === questions[idx].a.toLowerCase()) score++; }); // save result
+  results.push({name: currentUser.name, country: currentUser.country, score: score, date: new Date().toISOString()}); saveAll(); closeModal(); alert('Quiz submitted — score: '+score); renderTop(); }
+
+// Scoreboard
+function renderTop(){ const tbody = document.querySelector('#topTable tbody'); if(!tbody) return; const sorted = [...results].sort((a,b)=>b.score-a.score).slice(0,5); tbody.innerHTML=''; sorted.forEach((r,i)=>{ const tr = document.createElement('tr'); tr.innerHTML = `<td>${i+1}</td><td>${r.name}</td><td>${r.score}</td>`; tbody.appendChild(tr); }); }
+function renderScores(){ const table = byId('scoreTableFull'); if(!table) return; const q = (byId('searchBox')||{}).value?.toLowerCase()||''; const sorted=[...results].sort((a,b)=>b.score-a.score); const tbody = table.querySelector('tbody'); tbody.innerHTML=''; sorted.forEach((r,i)=>{ if(q && !(r.name.toLowerCase().includes(q) || (r.country||'').toLowerCase().includes(q))) return; const tr=document.createElement('tr'); tr.innerHTML=`<td>${i+1}</td><td>${r.name}</td><td>${r.country||''}</td><td>${r.score}</td>`; tbody.appendChild(tr); }); }
+function renderRankFull(){ if(!currentUser){ byId('myRankFull').innerText='Log in to see rank'; return; } const sorted = [...results].sort((a,b)=>b.score-a.score); const idx = sorted.findIndex(r=>r.name===currentUser.name && r.country===currentUser.country); if(idx===-1) byId('myRankFull').innerHTML='You are not ranked yet.'; else byId('myRankFull').innerHTML=`Your rank: #${idx+1} • Score: ${sorted[idx].score}`; }
+
+// Export CSV
+function exportCSV(){ if(results.length===0){ alert('No results to export'); return; } const header = ['name','country','score','date']; const rows = results.map(r=>[r.name,r.country,r.score,r.date]); let csv = header.join(',') + '
+' + rows.map(r=>r.map(c=>`"${(''+c).replace(/"/g,'""')}"`).join(',')).join('
+'); const blob = new Blob([csv],{type:'text/csv'}); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href=url; a.download='gemo_results.csv'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); }
+
+// Helpers
+function openSectionModalById(id){ const el = byId(id); if(el) showModal(el.innerHTML, id); }
+function showSection(key){ openSection(key); }
+
+// keyboard shortcuts
+document.addEventListener('keydown', e=>{ if(e.ctrlKey){ if(e.key==='1') showSection('home'); if(e.key==='2') showSection('register'); if(e.key==='3') showSection('login'); if(e.key==='4') showSection('quiz'); if(e.key==='5') showSection('scoreboard'); if(e.key==='6') showSection('rank'); } });
+
+// init
+showProfile(); renderTop(); loadQuestions(); renderScores();
+
+</script>
+</body>
+</html>
